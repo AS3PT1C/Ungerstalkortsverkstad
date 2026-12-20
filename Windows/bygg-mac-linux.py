@@ -114,7 +114,7 @@ def icns(bild):
 
 def png(px):
     ut = io.BytesIO()
-    Image.open(LOGO).convert("RGBA").resize((px, px), Image.LANCZOS).save(ut, "PNG", optimize=True)
+    Image.open(os.path.join(HAR, "electron", "ikon.png")).resize((px, px), Image.LANCZOS).save(ut, "PNG", optimize=True)
     return ut.getvalue()
 
 

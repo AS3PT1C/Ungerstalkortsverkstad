@@ -135,6 +135,23 @@ input[type="range"] { width: 100%; margin: 2px 0 6px; accent-color: var(--accent
 .format-input:hover { border-color: #9aa0a6; }
 .format-input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: 0; }
 .format-chip { display: inline-flex; align-items: center; height: 22px; margin: 0 1px; padding: 0 8px; border: 1px solid #a8c7fa; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); font-size: 11px; font-weight: 650; line-height: 20px; vertical-align: baseline; white-space: nowrap; cursor: grab; user-select: none; touch-action: none; }
+.format-input .format-chip { user-select: all; height: auto; min-height: 22px; font-family: inherit; font-size: inherit; font-weight: inherit; font-style: inherit; text-decoration: inherit; line-height: 1.35; }
+.format-falt { position: relative; border-radius: 8px; background: #fff; }
+.format-falt .format-input { position: relative; background: transparent; }
+.format-input ::selection, .format-input::selection { background: transparent; }
+.format-input .format-chip.is-selected { border-color: transparent; background: transparent; }
+.format-markering { position: absolute; inset: 0; pointer-events: none; }
+.format-markering div { position: absolute; border-radius: 3px; background: var(--accent-line); }
+.format-input p { margin: 0; }
+.format-toolbar-host { margin-bottom: 6px; }
+.settings-group:has(#formatToolbarHost) { overflow: visible; }
+.toolbar.format-lage .font-menu { width: 100%; }
+.toolbar.format-lage :is([data-kommando^="align"], [data-kommando="ul"], [data-kommando="ol"], [data-kommando="indent"], [data-kommando="outdent"], [data-kommando="break"], [data-kommando="paste"], .toolbar-separator) { display: none; }
+.toolbar.format-lage { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); justify-items: center; row-gap: 4px; }
+.toolbar.format-lage .font-picker { order: -3; grid-column: 1 / -1; justify-self: stretch; }
+.toolbar.format-lage :is([data-kommando="undo"], [data-kommando="redo"], .size-control, [data-kommando="clear"]) { order: -2; }
+.toolbar.format-lage .size-control { grid-column: span 3; }
+.toolbar.format-lage .font-button { width: 100%; border-color: var(--line); background: #fff; }
 .format-chip[aria-disabled="true"] { border-color: var(--line); background: #f1f3f4; color: var(--subtle); cursor: not-allowed; }
 .format-chip.is-placeholder { opacity: .55; box-shadow: -3px 0 0 -1px var(--accent); }
 .format-chip.is-dragging { display: none; }
@@ -183,7 +200,7 @@ input[type="range"] { width: 100%; margin: 2px 0 6px; accent-color: var(--accent
 .card { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .card-image { position: absolute; z-index: 1; inset: 0; background-repeat: no-repeat; pointer-events: none; }
 .card-content { position: relative; z-index: 3; width: 100%; height: 100%; overflow: hidden; }
-.card-number { position: absolute; z-index: 11; max-width: 82%; overflow-wrap: anywhere; font-size: 9pt; font-weight: 900; line-height: 1; }
+.card-number { position: absolute; z-index: 11; max-width: 82%; overflow-wrap: anywhere; font-size: 9pt; font-weight: 400; line-height: 1; }
 .outline { position: absolute; z-index: 10; inset: 0; pointer-events: none; }
 .editable-card { cursor: pointer; }
 .editable-card:hover { outline: 2px solid #4285f4; outline-offset: -2px; }
@@ -225,6 +242,16 @@ input[type="range"] { width: 100%; margin: 2px 0 6px; accent-color: var(--accent
 .confirm-dialog h2, .confirm-dialog p { contain: inline-size; }
 .confirm-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: max-content; max-width: 100%; margin-left: auto; }
 .confirm-actions .btn { min-width: 78px; justify-content: center; white-space: nowrap; }
+.update-dialog { width: min(400px, calc(100vw - 32px)); }
+.update-dialog h2, .update-dialog p { contain: none; }
+.update-head { display: flex; align-items: center; gap: 12px; }
+.update-logo { width: 36px; height: 36px; flex: none; }
+.update-from { display: block; margin-top: 2px; color: var(--subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
+.update-progress { display: grid; gap: 7px; margin: -6px 0 4px; }
+.update-bar { height: 6px; overflow: hidden; border-radius: 3px; background: var(--line-soft); }
+.update-bar span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width .2s ease-out; }
+.update-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.update-dialog .confirm-actions[hidden] { display: none; }
 
 .editor-body { display: flex; flex-direction: column; gap: 9px; }
 .toolbar-host { flex: none; }

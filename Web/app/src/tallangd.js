@@ -1,13 +1,13 @@
 "use strict";
 
 const TEMPON = [
-  { till: 79, namn: "Sjörapporten" },
+  { till: 79, namn: "Snigelfart" },
   { till: 104, namn: "Godnattsaga" },
   { till: 129, namn: "Eftertänksam" },
-  { till: 150, namn: "Normal" },
-  { till: 175, namn: "Engagerad" },
+  { till: 150, namn: "Vardagstempo" },
+  { till: 175, namn: "Peppad" },
   { till: 205, namn: "Pratkvarn" },
-  { till: Infinity, namn: "Bipacksedeln" }
+  { till: Infinity, namn: "Rap God" }
 ];
 const ENHETER = [
   [86400, "dag", "dagar"],

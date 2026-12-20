@@ -33,7 +33,10 @@ function typsnittIManus() {
   }
   return [...ord.entries()].sort((a, b) => b[1] - a[1]).map(([namn]) => namn);
 }
-function laddaTypsnittIManus() { for (const namn of typsnittIManus()) laddaTypsnitt(namn); }
+function laddaTypsnittIManus() {
+  for (const namn of typsnittIManus()) laddaTypsnitt(namn);
+  for (const stil of tillstand.numberStyles) if (stil.font) laddaTypsnitt(stil.font);
+}
 
 function losTypsnittVidInklistring(lov) {
   const kanda = new Map();

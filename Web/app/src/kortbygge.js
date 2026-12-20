@@ -36,12 +36,16 @@ function mataNoder(noder, breddPx) {
 }
 function nummerreserv(matt) {
   const namn = talarnamnTillgangligt() ? tillstand.speakers.map(talarnamn).sort((a, b) => b.length - a.length)[0] || "" : "";
-  const prov = nummeretikett(88, namn);
-  if (!prov) return 0;
+  const prov = nummeretikettNoder(88, namn);
+  if (!prov.length) return 0;
   const nod = matningsnod();
   nod.style.width = `${matt.breddMm * MM_TILL_PX * 0.82}px`;
-  nod.innerHTML = `<div class="card-number" style="position:static;font-size:${tillstand.numberSize}pt">${sakerText(prov)}</div>`;
-  const hojd = nod.firstChild.getBoundingClientRect().height / MM_TILL_PX;
+  const etikett = document.createElement("div");
+  etikett.className = "card-number";
+  etikett.style.cssText = `position:static;font-size:${tillstand.numberSize}pt`;
+  etikett.append(...prov);
+  nod.replaceChildren(etikett);
+  const hojd = etikett.getBoundingClientRect().height / MM_TILL_PX;
   nod.replaceChildren();
   return Math.max(0, 3 + hojd + 0.6 - tillstand.padding);
 }
@@ -125,7 +129,7 @@ function enhetsNoder(enhet) {
   const egen = document.createElement("div");
   egen.className = "talkort-own";
   if (lage === "own" || lage === "both") egen.style.cssText = markeringsstil(enhet.tur);
-  egen.append(...grupperaListor(enhet.delar.map((d) => delTillNod(d.block, d.fran, d.till, { utanMarkering: true, listIndex: listposition(d.block) }))));
+  egen.append(...delNoder(enhet.delar));
   post.appendChild(egen);
   return [post];
 }
@@ -134,8 +138,27 @@ function markeringsstil(id, utanTalare = false) {
   const farg = utanTalare ? (id === "tom" ? tillstand.bgColor : id) : (t ? talarfarg(t) : "#bfc5cc");
   return `background-color:${rgbaFranHex(farg, utanTalare ? 0.45 : 0.23)};border-left:2px solid ${farg};padding-left:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone;`;
 }
+function slaIhopDelar(delar) {
+  const ut = [];
+  for (const d of delar) {
+    const sista = ut[ut.length - 1];
+    if (sista && sista.block === d.block && sista.till === d.fran && sista.talare === d.talare) ut[ut.length - 1] = { ...sista, till: d.till };
+    else ut.push(d);
+  }
+  return ut;
+}
+function delNoder(delar) { return grupperaListor(slaIhopDelar(delar).map((d) => delTillNod(d.block, d.fran, d.till, { utanMarkering: true, listIndex: listposition(d.block) }))); }
+function slaIhopEnheter(enheter) {
+  const ut = [];
+  for (const e of enheter) {
+    const sista = ut[ut.length - 1];
+    if (sista && e.grupp && sista.grupp === e.grupp) sista.delar.push(...e.delar);
+    else ut.push({ ...e, delar: [...e.delar] });
+  }
+  return ut;
+}
 function kortetsNoder(enheter) {
-  if (enheter.some((e) => e.tur)) return enheter.flatMap(enhetsNoder);
+  if (enheter.some((e) => e.tur)) return slaIhopEnheter(enheter).flatMap(enhetsNoder);
   const grupper = [];
   for (const d of enheter.flatMap((e) => e.delar)) {
     const sista = grupper[grupper.length - 1];
@@ -148,7 +171,7 @@ function kortetsNoder(enheter) {
     const egen = document.createElement("div");
     egen.className = "talkort-own";
     egen.style.cssText = markeringsstil(g.talare, !tillstand.speakerMode);
-    egen.append(...grupperaListor(g.delar.map((d) => delTillNod(d.block, d.fran, d.till, { utanMarkering: true, listIndex: listposition(d.block) }))));
+    egen.append(...delNoder(g.delar));
     post.appendChild(egen);
     return post;
   });
@@ -168,7 +191,7 @@ function storstaBorjan(del, ryms) {
 }
 function bitAv(del, fran, till) {
   const text = blocketsText(del.block).slice(fran, till);
-  return { ...del, fran, till, text, ord: raknaOrd(text), brytFore: fran === del.fran && del.brytFore, delAv: del.delAv || del };
+  return { ...del, fran, till, text, ord: raknaOrd(text), brytFore: fran === del.fran && del.brytFore };
 }
 function rymsEnheter(enheter, matt) { return mataNoder(kortetsNoder(enheter), matt.textBredd) <= matt.textHojd; }
 function delaStoraEnheter(enheter, matt) {
@@ -182,10 +205,10 @@ function delaStoraEnheter(enheter, matt) {
         const med = (d) => ({ ...aktuell, delar: [...aktuell.delar, d] });
         if (rymsEnheter([med(rest)], matt)) { aktuell = med(rest); break; }
         let { till, forstaOrdet } = storstaBorjan(rest, (d) => rymsEnheter([med(d)], matt));
-        if (till === null && aktuell.delar.length) { ut.push(aktuell); aktuell = { ...enhet, delar: [] }; continue; }
+        if (till === null && aktuell.delar.length) { ut.push(aktuell); aktuell = { ...enhet, cue: null, delar: [] }; continue; }
         if (till === null) till = forstaOrdet;
         ut.push(med(bitAv(rest, rest.fran, till)));
-        aktuell = { ...enhet, delar: [] };
+        aktuell = { ...enhet, cue: null, delar: [] };
         rest = till < rest.till ? bitAv(rest, till, rest.till) : null;
       }
     }
@@ -193,31 +216,43 @@ function delaStoraEnheter(enheter, matt) {
   }
   return ut;
 }
+function meningsbitar(del) {
+  const granser = [...del.text.matchAll(/[.!?…]["”’')\]]*\s+(?=\S)/g)].map((m) => del.fran + m.index + m[0].length);
+  if (!granser.length) return [del];
+  return [del.fran, ...granser].map((fran, i, alla) => bitAv(del, fran, alla[i + 1] ?? del.till));
+}
 function gransPoang(a, b) {
   if (!b) return 0;
-  let poang = slutarMedMening(a.delar[a.delar.length - 1].text) ? 4 : 0;
-  if (tillstand.speakerMode && a.talare !== b.talare) poang += 11;
-  if (a.delar[a.delar.length - 1].delAv && a.delar[a.delar.length - 1].delAv === b.delar[0].delAv) poang -= 4;
+  const sista = a.delar[a.delar.length - 1];
+  let poang = slutarMedMening(sista.text) ? 4 : -6;
+  if (sista.bi !== b.delar[0].bi || b.delar[0].brytFore) poang += 5;
+  if (a.grupp ? a.grupp !== b.grupp : tillstand.speakerMode && a.talare !== b.talare) poang += 6;
   return poang;
 }
 function packa(enheter, matt) {
-  const kort = [];
-  let start = 0;
-  while (start < enheter.length) {
-    let basta = null;
-    const kandidat = [];
-    for (let slut = start; slut < enheter.length; slut++) {
-      if (kandidat.length && enheter[slut].delar[0].brytFore) break;
-      kandidat.push(enheter[slut]);
-      const hojd = mataNoder(kortetsNoder(kandidat), matt.textBredd);
-      if (hojd > matt.textHojd && kandidat.length > 1) { kandidat.pop(); break; }
-      const poang = kandidat.reduce((s, e) => s + enhetensOrd(e), 0) * 0.8 + Math.min(1, hojd / matt.textHojd) * 5 + gransPoang(enheter[slut], enheter[slut + 1]);
-      if (!basta || poang > basta.poang) basta = { slut: slut + 1, enheter: kandidat.slice(), poang };
-      if (hojd > matt.textHojd) break;
-    }
-    kort.push(basta.enheter);
-    start = basta.slut;
+  const n = enheter.length;
+  const ryms = (i, j) => j - i === 1 || rymsEnheter(enheter.slice(i, j), matt);
+  const tak = [];
+  for (let i = 0, j = 1; i < n; i++) {
+    j = Math.max(j, i + 1);
+    while (j < n && !enheter[j].delar[0].brytFore && ryms(i, j + 1)) j++;
+    tak[i] = j;
   }
+  const ord = [0];
+  enheter.forEach((e, i) => { ord[i + 1] = ord[i] + enhetensOrd(e); });
+  const basta = [];
+  basta[n] = { kort: 0, poang: 0 };
+  for (let i = n - 1; i >= 0; i--) {
+    const fullt = Math.max(1, ord[tak[i]] - ord[i]);
+    for (let j = tak[i]; j > i; j--) {
+      const kort = basta[j].kort + 1;
+      const poang = basta[j].poang + gransPoang(enheter[j - 1], enheter[j]) - 20 * (ord[tak[i]] - ord[j]) / fullt;
+      const nu = basta[i];
+      if (!nu || kort < nu.kort || (kort === nu.kort && poang > nu.poang)) basta[i] = { kort, poang, slut: j };
+    }
+  }
+  const kort = [];
+  for (let i = 0; i < n; i = basta[i].slut) kort.push(enheter.slice(i, basta[i].slut));
   return kort;
 }
 
@@ -243,7 +278,7 @@ function byggKortlek() {
   const delar = lasDelar(tillstand.speakerMode);
   const kort = [];
   if (!separata) {
-    const enheter = delaStoraEnheter(delar.map((d) => ({ delar: [d], talare: d.talare })), matt);
+    const enheter = delaStoraEnheter(delar.flatMap(meningsbitar).map((d) => ({ delar: [d], talare: d.talare })), matt);
     packa(enheter, matt).forEach((enheterPaKort, i) => kort.push({ enheter: enheterPaKort, talare: null, nummer: i + 1 }));
   } else {
     const turer = [];
@@ -258,16 +293,17 @@ function byggKortlek() {
     });
     for (const t of tillstand.speakers) {
       if (t.parentId || t.hidden) continue;
-      const enheter = turer.filter((tur) => tur.talare === t.id).map((tur) => ({ tur: tur.talare, talare: tur.talare, cue: tur.cue, delar: tur.delar }));
+      const enheter = turer.filter((tur) => tur.talare === t.id).flatMap((tur) => tur.delar.flatMap(meningsbitar).map((d, i) => ({ tur: tur.talare, grupp: tur, talare: tur.talare, cue: i ? null : tur.cue, delar: [d] })));
       if (!enheter.length) continue;
       packa(delaStoraEnheter(enheter, matt), matt).forEach((enheterPaKort, i) => kort.push({ enheter: enheterPaKort, talare: t.id, nummer: i + 1 }));
     }
   }
   for (const k of kort) {
-    k.etikett = nummeretikett(k.nummer, k.talare && talarnamnTillgangligt() ? talarnamn(hittaTalare(k.talare)) : "");
+    k.talarnamn = k.talare && talarnamnTillgangligt() ? talarnamn(hittaTalare(k.talare)) : "";
+    k.etikett = nummeretikett(k.nummer, k.talarnamn);
     k.ord = k.enheter.reduce((s, e) => s + enhetensOrd(e), 0);
     k.poster = separata
-      ? k.enheter.map((e) => ({ cue: e.cue, fran: { bi: e.delar[0].bi, off: e.delar[0].fran }, till: { bi: e.delar[e.delar.length - 1].bi, off: e.delar[e.delar.length - 1].till } }))
+      ? slaIhopEnheter(k.enheter).map((e) => ({ cue: e.cue, fran: { bi: e.delar[0].bi, off: e.delar[0].fran }, till: { bi: e.delar[e.delar.length - 1].bi, off: e.delar[e.delar.length - 1].till } }))
       : [{ cue: null, fran: { bi: k.enheter[0].delar[0].bi, off: k.enheter[0].delar[0].fran }, till: { bi: k.enheter[k.enheter.length - 1].delar.at(-1).bi, off: k.enheter[k.enheter.length - 1].delar.at(-1).till } }];
   }
   kortlek = kort;
@@ -313,7 +349,7 @@ function skapaKortcell(kort, index, bak, matt) {
     if (kort.etikett) {
       const nummer = document.createElement("div");
       nummer.className = "card-number";
-      nummer.textContent = kort.etikett;
+      nummer.append(...nummeretikettNoder(kort.nummer, kort.talarnamn));
       nummer.style.fontSize = `${tillstand.numberSize}pt`;
       nummer.style[tillstand.numberPos.includes("t") ? "top" : "bottom"] = "3mm";
       nummer.style[tillstand.numberPos.includes("r") ? "right" : "left"] = "3mm";

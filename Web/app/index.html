@@ -62,7 +62,8 @@
         <div class="format-variables" id="formatVariables" aria-label="Variabler att dra in i formatet"></div>
         <p class="format-note" id="formatAllUsed" hidden>Alla variabler används</p>
         <div class="format-label">Format</div>
-        <div class="format-input" id="numberFormat" contenteditable="true" spellcheck="false" role="textbox" aria-label="Format för kortnummer"></div>
+        <div class="toolbar-host format-toolbar-host" id="formatToolbarHost"></div>
+        <div class="format-falt"><div class="format-markering" id="formatMarkering" aria-hidden="true"></div><div class="format-input" id="numberFormat" contenteditable="true" spellcheck="false" role="textbox" aria-label="Format för kortnummer"></div></div>
         <div class="sub-heading">Placering på kortet</div><input id="numberPos" type="hidden" value="tr">
         <div class="position-picker" role="radiogroup" aria-label="Placering för kortnumret">
           <button type="button" class="position-option" data-position="tl" aria-pressed="false" aria-label="Uppe till vänster"><span class="mini-card"><span class="mini-number tl">X</span></span><span>Uppe vänster</span></button>
@@ -70,7 +71,6 @@
           <button type="button" class="position-option" data-position="bl" aria-pressed="false" aria-label="Nere till vänster"><span class="mini-card"><span class="mini-number bl">X</span></span><span>Nere vänster</span></button>
           <button type="button" class="position-option" data-position="br" aria-pressed="false" aria-label="Nere till höger"><span class="mini-card"><span class="mini-number br">X</span></span><span>Nere höger</span></button>
         </div>
-        <div class="range-field"><label for="numberSize">Storlek (pt)</label><output id="numberSizeValue" for="numberSize">9</output></div><input id="numberSize" type="range" min="6" max="20" step="0.5" value="9">
       </div></details>
 
       <details class="settings-group"><summary class="group-summary">Framsida</summary><div class="settings-content" data-las>
@@ -181,7 +181,7 @@
   <div class="modal-body talk-body">
     <p class="talk-result" id="talkResult" aria-live="polite"></p>
     <div class="talk-speed">
-      <div class="talk-label" id="talkLabel">Normal</div>
+      <div class="talk-label" id="talkLabel">Vardagstempo</div>
       <input id="talkSpeed" type="range" min="40" max="240" step="1" value="140" aria-label="Talhastighet">
       <div class="talk-scale" aria-hidden="true"><span>Långsamt</span><span>Snabbt</span></div>
       <label class="talk-input"><input id="talkSpeedInput" type="number" min="40" max="400" step="1" value="140"> ord/minut</label>
@@ -222,6 +222,14 @@
     <div class="confirm-actions" id="confirmActions"></div>
   </section>
 </div>
+<div class="confirm-back hidden" id="updateModal" aria-hidden="true">
+  <section class="confirm-dialog update-dialog" role="alertdialog" aria-modal="true" aria-labelledby="updateTitle" aria-describedby="updateMessage">
+    <div class="update-head"><img class="update-logo" src="bilder/logotype.png" alt=""><div><h2 id="updateTitle">Ny version finns</h2><span class="update-from" id="updateFrom"></span></div></div>
+    <p id="updateMessage"></p>
+    <div class="update-progress" id="updateProgress" hidden><div class="update-bar" id="updateBar" role="progressbar" aria-label="Nedladdning" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="updateFill"></span></div><span class="update-count" id="updateCount"></span></div>
+    <div class="confirm-actions" id="updateActions"></div>
+  </section>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="src/data/google-fonts.js"></script>
@@ -236,6 +244,7 @@
 <script src="src/forhandsvisning.js"></script>
 <script src="src/tallangd.js"></script>
 <script src="src/utskrift.js"></script>
+<script src="src/uppdatering.js"></script>
 <script src="src/app.js"></script>
 </body>
 </html>

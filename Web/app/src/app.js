@@ -77,7 +77,6 @@ function tillampaKontroller() {
 function visaKontrollinfo() {
   visaFargrutor();
   visaNummerposition();
-  $("numberSizeValue").value = formateraPt(tillstand.numberSize);
   for (const [p, bild, status, ta, falt] of [["image", "cardImage", "frontImageStatus", "removeFrontImage", "frontImageSettings"], ["backImage", "backImage", "backImageStatus", "removeBackImage", "backImageSettings"]]) {
     $(`${p}OpacityValue`).value = String(tillstand[`${p}Opacity`]);
     $(status).textContent = tillstand[bild] ? "Bild vald" : "Ingen bild vald";
@@ -154,6 +153,7 @@ function stangManus() {
   stangTypsnittsmeny();
   sparaManus(true);
   stangModal("manusModal");
+  flyttaVerktygsrad("formatToolbarHost");
   manusVantarPaRitning = false;
   schemalaggRitning();
 }
@@ -282,9 +282,11 @@ function startaApp() {
     kopplaProjekt();
     kopplaInstallningspanel();
     kopplaTangenter();
+    kopplaUppdatering();
     laddaSparat();
     laddaTypsnittIManus();
     tillampaKontroller();
+    flyttaVerktygsrad("formatToolbarHost");
     ritaUpp();
     requestAnimationFrame(() => sattZoom(anpassadZoom()));
     document.fonts?.ready.then(schemalaggRitning);

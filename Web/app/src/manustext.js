@@ -17,7 +17,9 @@ function skapaKortbrytning() {
 }
 
 function tomStil(block) { return { b: /^H[1-6]$/.test(block?.tagName || ""), i: false, u: false, s: false, font: "", pt: null, color: "", hl: "" }; }
-function standardstorlek(block) { return STANDARD_PT * (RUBRIK_EM[block?.tagName] || 1); }
+function arFormatBlock(block) { return Boolean(block?.dataset?.format); }
+function standardstorlek(block) { return arFormatBlock(block) ? tillstand.numberSize : STANDARD_PT * (RUBRIK_EM[block?.tagName] || 1); }
+function textskala(block) { return arFormatBlock(block) ? 1 : tillstand.textScale; }
 function forstaTypsnitt(lista) {
   const namn = String(lista || "").split(",")[0]?.trim().replace(/^["']|["']$/g, "") || "";
   return /^(inherit|initial|unset|serif|sans-serif|monospace|cursive|fantasy|system-ui)$/i.test(namn) ? "" : namn;
@@ -52,7 +54,7 @@ function lasStil(nod, block) {
     if (/line-through/.test(dek)) stil.s = true;
     if (s.fontFamily) stil.font = forstaTypsnitt(s.fontFamily);
     if (element.dataset?.pt) stil.pt = Number(element.dataset.pt);
-    else if (s.fontSize && tolkaPt(s.fontSize) !== null) stil.pt = avrunda(tolkaPt(s.fontSize) / tillstand.textScale, 4);
+    else if (s.fontSize && tolkaPt(s.fontSize) !== null) stil.pt = avrunda(tolkaPt(s.fontSize) / textskala(block), 4);
     if (s.color) stil.color = normaliseraFarg(s.color);
     const bg = normaliseraFarg(s.backgroundColor || s.background || "");
     if (bg) stil.hl = bg;
@@ -71,7 +73,7 @@ function sattSpannStil(span, stil, block) {
   const linjer = [stil.u && "underline", stil.s && "line-through"].filter(Boolean).join(" ");
   if (linjer) s.textDecorationLine = linjer;
   if (stil.font) s.fontFamily = fontStack(stil.font);
-  if (stil.pt !== null) { span.dataset.pt = String(avrunda(stil.pt, 4)); s.fontSize = `${avrunda(stil.pt * tillstand.textScale, 3)}pt`; }
+  if (stil.pt !== null) { span.dataset.pt = String(avrunda(stil.pt, 4)); s.fontSize = `${avrunda(stil.pt * textskala(block), 3)}pt`; }
   if (stil.color) s.color = stil.color;
   if (stil.hl) s.backgroundColor = stil.hl;
 }
@@ -82,6 +84,7 @@ function lasSegment(block) {
     if (nod.nodeType === 3) { if (nod.nodeValue) ut.push({ typ: "text", text: nod.nodeValue, stil: lasStil(nod, block) }); return; }
     if (nod.nodeType !== 1) return;
     if (nod.tagName === "BR") { ut.push({ typ: "br", stil: lasStil(nod, block) }); return; }
+    if (nod.dataset.var) { ut.push({ typ: "var", var: nod.dataset.var, stil: lasStil(nod, block) }); return; }
     if (nod.tagName === "IMG") { ut.push({ typ: "img", element: nod.cloneNode(false), stil: lasStil(nod, block) }); return; }
     for (const barn of nod.childNodes) besok(barn);
   };
@@ -117,7 +120,7 @@ function skrivSegment(block, lista) {
     barn.push(forra);
   }
   const noder = barn.map((seg) => {
-    let nod = seg.typ === "text" ? document.createTextNode(seg.text) : seg.typ === "br" ? document.createElement("br") : seg.element.cloneNode(false);
+    let nod = seg.typ === "text" ? document.createTextNode(seg.text) : seg.typ === "br" ? document.createElement("br") : seg.typ === "var" ? skapaBricka(seg.var) : seg.element.cloneNode(false);
     if (seg.typ !== "br" && !arStandardStil(seg.stil, block)) {
       const span = document.createElement("span");
       sattSpannStil(span, seg.stil, block);
@@ -144,7 +147,10 @@ function narmasteBlock(rot, nod) {
   for (let element = nod?.nodeType === 1 ? nod : nod?.parentElement; element && element !== rot; element = element.parentElement) if (arBlock(element)) return element;
   return null;
 }
+function arAtom(n) { return n.tagName === "BR" || n.tagName === "IMG" || Boolean(n.dataset?.var); }
 function domTillOff(block, nod, offset) {
+  const bricka = (nod.nodeType === 1 ? nod : nod.parentElement)?.closest?.("[data-var]");
+  if (bricka && bricka !== nod && block.contains(bricka)) { nod = bricka.parentNode; offset = [...nod.childNodes].indexOf(bricka) + 1; }
   let pos = 0;
   let klar = false;
   const besok = (n) => {
@@ -157,7 +163,7 @@ function domTillOff(block, nod, offset) {
     }
     if (n.nodeType === 3) { pos += n.nodeValue.length; return; }
     if (n.nodeType !== 1) return;
-    if (n.tagName === "BR" || n.tagName === "IMG") { pos += 1; return; }
+    if (arAtom(n)) { pos += 1; return; }
     for (const barn of n.childNodes) { besok(barn); if (klar) return; }
   };
   if (nod === block) { for (let i = 0; i < offset && i < block.childNodes.length; i++) besok(block.childNodes[i]); return pos; }
@@ -171,7 +177,7 @@ function offTillDom(block, off, foredraSenare = false) {
   const besok = (n) => {
     if (n.nodeType === 3) { lov.push(n); return; }
     if (n.nodeType !== 1) return;
-    if (n.tagName === "BR" || n.tagName === "IMG") { lov.push(n); return; }
+    if (arAtom(n)) { lov.push(n); return; }
     for (const barn of n.childNodes) besok(barn);
   };
   for (const barn of block.childNodes) besok(barn);
@@ -263,6 +269,7 @@ function klonaBlock(mall, segment) {
   if (mall.style?.textAlign) ny.style.textAlign = mall.style.textAlign;
   if (mall.style?.marginLeft) ny.style.marginLeft = mall.style.marginLeft;
   if (mall.dataset?.lista) ny.dataset.lista = mall.dataset.lista;
+  if (mall.dataset?.format) ny.dataset.format = mall.dataset.format;
   if (ny.tagName === "LI" && !ny.dataset.lista && mall.parentElement) ny.dataset.lista = mall.parentElement.tagName === "OL" ? "ol" : "ul";
   skrivSegment(ny, segment);
   return ny;

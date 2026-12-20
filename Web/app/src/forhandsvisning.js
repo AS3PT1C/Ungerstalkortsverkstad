@@ -231,12 +231,14 @@ function stangKortredigerare() {
   stangFargvaljare();
   stangTypsnittsmeny();
   stangModal("cardEditModal");
-  flyttaVerktygsrad("manusToolbarHome");
+  flyttaVerktygsrad("formatToolbarHost");
   schemalaggRitning();
 }
 function flyttaVerktygsrad(vardId) {
   const rad = $("manusToolbar");
   if (rad.parentElement !== $(vardId)) $(vardId).appendChild(rad);
+  rad.classList.toggle("format-lage", vardId === "formatToolbarHost");
+  uppdateraVerktygsrad();
 }
 
 function kopplaForhandsvisning() {

@@ -13,7 +13,7 @@ const STANDARDINSTALLNINGAR = {
   cols: 3, rows: 3, marginX: 8, marginY: 8, gapX: 2, gapY: 2, padding: 5,
   textScale: 1,
   speakerMode: false, speakerCards: true, speakerTextMode: "both", speakers: [], speakerArchive: {},
-  numberFormat: `Kort ${VAR_NUMMER}`, numberFormatCustom: false, numberFormatMemory: null, numberSize: 9, variableOrder: ["nummer", "talare"], numberPos: "tr",
+  numberFormat: `Kort ${VAR_NUMMER}`, numberStyles: [], numberFormatCustom: false, numberFormatMemory: null, numberSize: 9, variableOrder: ["nummer", "talare"], numberPos: "tr",
   outlineColor: "#091726", outlineWidth: 0.4, bgColor: "#ffffff",
   cardImage: "", imageFit: "cover", imageScale: 100, imageX: 50, imageY: 50, imageOpacity: 0, imageMirrorX: false, imageMirrorY: false,
   backEnabled: false, backOutlineColor: "#091726", backOutlineWidth: 0.4, backColor: "#ffffff",
@@ -24,7 +24,7 @@ const STANDARDINSTALLNINGAR = {
 };
 const KONTROLLIDN = [
   "cols", "rows", "marginX", "marginY", "gapX", "gapY", "padding",
-  "speakerMode", "speakerCards", "speakerTextMode", "numberPos", "numberSize",
+  "speakerMode", "speakerCards", "speakerTextMode", "numberPos",
   "outlineColor", "outlineWidth", "bgColor", "imageFit", "imageScale", "imageX", "imageY", "imageOpacity", "imageMirrorX", "imageMirrorY",
   "backEnabled", "backOutlineColor", "backOutlineWidth", "backColor", "backImageFit", "backImageScale", "backImageX", "backImageY", "backImageOpacity", "backImageMirrorX", "backImageMirrorY"
 ];
@@ -95,6 +95,8 @@ function normaliseraTillstand(indata) {
   for (const k of ["outlineColor", "bgColor", "backOutlineColor", "backColor"]) n[k] = normaliseraFarg(n[k]) || STANDARDINSTALLNINGAR[k];
   for (const k of ["cardImage", "backImage"]) if (typeof n[k] !== "string") n[k] = "";
   n.numberFormat = String(n.numberFormat ?? "").replace(/[\r\n]/g, " ").slice(0, 120);
+  const stilar = Array.isArray(n.numberStyles) ? n.numberStyles : [];
+  n.numberStyles = [...n.numberFormat].map((_, i) => normaliseraNummerstil(stilar[i] ?? stilar[stilar.length - 1]));
   if (!Array.isArray(n.variableOrder) || n.variableOrder.length !== 2 || !n.variableOrder.includes("nummer") || !n.variableOrder.includes("talare")) n.variableOrder = ["nummer", "talare"];
   if (!Array.isArray(n.recentFonts)) n.recentFonts = [...STANDARDINSTALLNINGAR.recentFonts];
   n.recentFonts = [...new Set(n.recentFonts.map(String))].slice(0, 5);
@@ -112,6 +114,18 @@ function normaliseraTillstand(indata) {
   }
   for (const gammal of ["minFont", "autoBreak", "preferSpeaker", "shrinkText", "keepParagraphs", "showNumbers", "showSpeakerName", "numberPrefix", "numberSuffix", "speakerNamePrefix", "speakerNameSuffix", "backMode", "duplex", "bgImage", "sourceHtml"]) delete n[gammal];
   return n;
+}
+
+const NUMMERSTIL = { b: true, i: false, u: false, s: false, font: "", pt: null, color: "", hl: "" };
+function normaliseraNummerstil(stil) {
+  if (!stil || typeof stil !== "object") return { ...NUMMERSTIL };
+  const pt = Number(stil.pt);
+  return {
+    b: Boolean(stil.b), i: Boolean(stil.i), u: Boolean(stil.u), s: Boolean(stil.s),
+    font: typeof stil.font === "string" ? stil.font.slice(0, 80) : "",
+    pt: stil.pt === null || stil.pt === undefined || !Number.isFinite(pt) ? null : begransa(pt, 0.5, 200),
+    color: normaliseraFarg(stil.color), hl: normaliseraFarg(stil.hl)
+  };
 }
 
 function hamtaLagradData(nyckel) { try { return localStorage.getItem(nyckel); } catch { return null; } }

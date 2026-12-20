@@ -1,7 +1,7 @@
 {
   "name": "ungers-talkortsverkstad",
   "productName": "Ungers Talkortsverkstad",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Skrivbordsapp för att skapa, redigera och skriva ut talkort.",
   "main": "electron/main.cjs",
   "private": true,

@@ -9,7 +9,14 @@ function hittaRot(nod) {
   const element = nod?.nodeType === 1 ? nod : nod?.parentElement;
   return element?.closest?.("[data-redigerare]") || null;
 }
+function verktygsytan() {
+  return { manusToolbarHome: $("source"), cardToolbarHost: $("cardEditorContent"), formatToolbarHost: $("numberFormat") }[$("manusToolbar").parentElement?.id] || null;
+}
 function aktuellMarkering() {
+  const m = rakMarkering();
+  return m && verktygsytan()?.contains(m.rot) ? m : null;
+}
+function rakMarkering() {
   const sel = getSelection();
   if (sel.rangeCount) {
     const r = sel.getRangeAt(0);
@@ -79,7 +86,8 @@ function stilVid(pos) {
   if (arKortbrytning(pos.block)) return tomStil(null);
   const lista = utanAvslutandeBr(lasSegment(pos.block));
   const [fore, efter] = delaSegment(lista, pos.off);
-  const kalla = [...fore].reverse().find((s) => s.typ === "text") || efter.find((s) => s.typ === "text");
+  const arStilbar = (s) => s.typ === "text" || s.typ === "var";
+  const kalla = [...fore].reverse().find(arStilbar) || efter.find(arStilbar);
   return kalla ? { ...kalla.stil } : tomStil(pos.block);
 }
 function markeradeTextbitar(m) {
@@ -93,7 +101,7 @@ function markeradeTextbitar(m) {
     let lista = utanAvslutandeBr(lasSegment(block));
     if (i === b) lista = delaSegment(lista, m.till.off)[0];
     if (i === a) lista = delaSegment(lista, m.fran.off)[1];
-    for (const seg of lista) if (seg.typ === "text" && seg.text) bitar.push({ block, stil: seg.stil });
+    for (const seg of lista) if ((seg.typ === "text" && seg.text) || seg.typ === "var") bitar.push({ block, stil: seg.stil });
   }
   return bitar;
 }
@@ -107,7 +115,11 @@ function blockJustering(block) {
 }
 function blockLista(block) { return block.tagName === "LI" ? (block.dataset.lista || (block.parentElement?.tagName === "OL" ? "ol" : "ul")) : ""; }
 function markeringslage() {
-  const m = aktuellMarkering();
+  let m = aktuellMarkering();
+  if (!m && verktygsytan() === $("numberFormat")) {
+    const block = hamtaBlock($("numberFormat"))[0];
+    if (block) m = { rot: $("numberFormat"), fran: { block, off: blockLangd(block) }, till: { block, off: blockLangd(block) }, kollapsad: true };
+  }
   if (!m) return null;
   let bitar;
   let block;
@@ -121,7 +133,7 @@ function markeringslage() {
     if (!bitar.length) bitar = [{ block: m.fran.block, stil: stilVid(m.fran) }];
   }
   const enhetlig = (lista) => (lista.every((v) => v === lista[0]) ? lista[0] : null);
-  const visadPt = (b) => avrunda((b.stil.pt ?? standardstorlek(b.block)) * tillstand.textScale, 2);
+  const visadPt = (b) => avrunda((b.stil.pt ?? standardstorlek(b.block)) * textskala(b.block), 2);
   const lage = {
     b: bitar.every((x) => x.stil.b), i: bitar.every((x) => x.stil.i), u: bitar.every((x) => x.stil.u), s: bitar.every((x) => x.stil.s),
     font: enhetlig(bitar.map((x) => x.stil.font || STANDARD_TYPSNITT)),
@@ -146,8 +158,8 @@ function nyStil(stil, andring, mal, block) {
   if ("font" in andring) ny.font = andring.font.toLowerCase() === STANDARD_TYPSNITT.toLowerCase() ? "" : andring.font;
   if ("pt" in andring) ny.pt = andring.pt;
   if ("ptSteg" in andring) {
-    const visad = (ny.pt ?? standardstorlek(block)) * tillstand.textScale;
-    ny.pt = Math.max(0.5, Math.round((visad + andring.ptSteg) * 2) / 2) / tillstand.textScale;
+    const visad = (ny.pt ?? standardstorlek(block)) * textskala(block);
+    ny.pt = Math.max(0.5, Math.round((visad + andring.ptSteg) * 2) / 2) / textskala(block);
   }
   if ("color" in andring) ny.color = andring.color;
   if ("hl" in andring) ny.hl = andring.hl;
@@ -236,7 +248,7 @@ function andraIndrag(steg) {
 }
 function infogaKortbrytning() {
   const m = aktuellMarkering();
-  if (!m) return;
+  if (!m || m.rot.dataset.redigerare === "format") return;
   sparaHistorik(m.rot);
   const utfall = ersattOmrade(m.rot, m.fran, m.till, [skapaKortbrytning()], { slaIhop: false });
   m.rot.focus({ preventScroll: true });
@@ -323,6 +335,7 @@ function kopplaRedigerare() {
       return;
     }
     if (typ === "insertFromPaste" || typ === "insertFromDrop") return;
+    if (rot.dataset.redigerare === "format" && (typ === "insertParagraph" || typ === "insertLineBreak")) { h.preventDefault(); return; }
     const m = aktuellMarkering();
     if ((typ === "insertText" || typ === "insertReplacementText") && h.data && m?.kollapsad && vantande && vantande.rot === rot && sammaPosition(vantande.pos, m.fran)) {
       h.preventDefault();
@@ -364,7 +377,7 @@ function kopplaRedigerare() {
   }, true);
   document.addEventListener("paste", (h) => {
     const rot = hittaRot(h.target);
-    if (!rot) return;
+    if (!rot || rot.dataset.redigerare === "format") return;
     h.preventDefault();
     klistraInHtml(h.clipboardData.getData("text/html"), h.clipboardData.getData("text/plain"));
   });
@@ -384,7 +397,7 @@ function kopplaRedigerare() {
     const r = sel.getRangeAt(0);
     const rot = hittaRot(r.startContainer);
     if (!rot || !rot.contains(r.endContainer)) return;
-    const m = aktuellMarkering();
+    const m = rakMarkering();
     if (!m) return;
     senasteRot = rot;
     sparadMarkering = m;
@@ -439,7 +452,7 @@ function kopplaVerktygsrad() {
     const tal = Number(String(storlek.value).replace(",", "."));
     if (!Number.isFinite(tal) || tal <= 0) { uppdateraVerktygsrad(); return; }
     const pt = Math.max(0.5, Math.round(tal * 2) / 2);
-    formateraInline({ pt: pt / tillstand.textScale });
+    formateraInline({ pt: pt / textskala(aktuellMarkering()?.fran.block) });
     storlek.value = formateraPt(pt);
   };
   storlek.addEventListener("change", anvandStorlek);

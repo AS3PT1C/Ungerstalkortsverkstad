@@ -6,5 +6,8 @@ kontextBrygga.exposeInMainWorld("talkortsBrygga", {
   skrivUt: (val) => ipcVisningsprocess.invoke("skriv-ut", val),
   lasUrklipp: () => ipcVisningsprocess.invoke("las-urklipp"),
   sparaProjekt: (projekt) => ipcVisningsprocess.invoke("spara-projekt", projekt),
-  oppnaProjekt: () => ipcVisningsprocess.invoke("oppna-projekt")
+  oppnaProjekt: () => ipcVisningsprocess.invoke("oppna-projekt"),
+  paUppdatering: (funktion) => ipcVisningsprocess.on("uppdatering-finns", (_, data) => funktion(data)),
+  paUppdateringsframsteg: (funktion) => ipcVisningsprocess.on("uppdatering-framsteg", (_, andel) => funktion(andel)),
+  installeraUppdatering: () => ipcVisningsprocess.invoke("installera-uppdatering")
 });
