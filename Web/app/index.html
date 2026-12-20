@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f9fa">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'">
+<link rel="icon" href="bilder/logotype.png">
+<title>Ungers Talkortsverkstad</title>
+<link rel="stylesheet" href="src/stil.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img class="brand-logo" src="bilder/logotype.png" alt=""><span class="brand-name">Ungers Talkortsverkstad</span></div>
+  <div class="top-actions">
+    <button type="button" class="topbtn settings-toggle" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="Inställningar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Inställningar</span></button>
+    <button type="button" class="topbtn" id="manusBtn" aria-haspopup="dialog" aria-controls="manusModal"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h8l4.5 4.5v12.5h-12.5z"/><path d="M14.5 3.5V8h4.5M9 12h7M9 15h7M9 18h4.5"/></svg><span>Manus</span></button>
+    <div class="project-menu-wrap" id="projectMenuWrap">
+      <button type="button" class="topbtn" id="projectMenuBtn" aria-haspopup="true" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8h-7L10 5H4.5A1.5 1.5 0 0 0 3 6.5z"/></svg><span>Projekt</span><span class="chevron" aria-hidden="true"></span></button>
+      <div class="popover project-menu hidden" id="projectMenu" role="menu" aria-label="Projektåtgärder">
+        <button type="button" class="menu-action" id="newBtn" role="menuitem"><span class="menu-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><strong>Nytt projekt</strong><small>Börja med ett tomt manus</small></span></button>
+        <button type="button" class="menu-action" id="loadBtn" role="menuitem"><span class="menu-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8h-7L10 5H4.5A1.5 1.5 0 0 0 3 6.5z"/></svg></span><span><strong>Öppna projekt</strong><small>Öppna en .talkort-fil</small></span></button>
+        <button type="button" class="menu-action" id="saveBtn" role="menuitem"><span class="menu-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg></span><span><strong>Spara projekt</strong><small>Spara manus och inställningar</small></span></button>
+      </div>
+    </div>
+    <button type="button" class="topbtn" id="printNowBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8.5V3.5h10v5"/><path d="M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5.5A1.5 1.5 0 0 1 5 8.5h14a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 19 17h-2"/><path d="M7 14h10v6.5H7z"/></svg><span>Skriv ut</span></button>
+    <button type="button" class="topbtn primary" id="printBtn"><span class="label-wide">Exportera PDF</span><span class="label-narrow">PDF</span></button>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="drawer-back" id="settingsBack" hidden></div>
+  <aside class="panel left" id="settingsPanel">
+    <div class="settings-title"><strong>Inställningar</strong><span id="settingsStatus">Skriv ett manus för att aktivera inställningarna</span></div>
+    <div>
+      <details class="settings-group" open><summary class="group-summary">Kortlayout</summary><div class="settings-content" data-las>
+        <div class="row"><div><label for="cols">Kolumner</label><input id="cols" type="number" min="1" max="10" value="3"></div><div><label for="rows">Rader</label><input id="rows" type="number" min="1" max="12" value="3"></div></div>
+        <div class="row"><div><label for="marginX">Marginal X (mm)</label><input id="marginX" type="number" min="0" max="40" step=".5" value="8"></div><div><label for="marginY">Marginal Y (mm)</label><input id="marginY" type="number" min="0" max="40" step=".5" value="8"></div></div>
+        <div class="row"><div><label for="gapX">Mellanrum X (mm)</label><input id="gapX" type="number" min="0" max="20" step=".5" value="2"></div><div><label for="gapY">Mellanrum Y (mm)</label><input id="gapY" type="number" min="0" max="20" step=".5" value="2"></div></div>
+      </div></details>
+
+      <details class="settings-group"><summary class="group-summary">Text</summary><div class="settings-content" data-las>
+        <div class="row"><div><label for="padding">Inre marginal (mm)</label><input id="padding" type="number" min="0" max="20" step=".5" value="5"></div><div><label for="minFont">Minsta storlek (pt)</label><input id="minFont" type="number" min=".5" step=".5" value="12"></div></div>
+      </div></details>
+
+      <details class="settings-group" id="speakerGroup"><summary class="group-summary">Talare</summary><div class="settings-content">
+        <button type="button" class="btn secondary full" id="speakersOpenManus">Öppna manus</button>
+        <div id="speakerControls" hidden>
+          <label class="check"><input id="speakerMode" type="checkbox"> Aktivera talarfärger</label>
+          <div id="speakerSettings" hidden>
+            <div id="speakers" role="list" aria-label="Talare"></div>
+            <label class="check"><input id="speakerCards" type="checkbox" checked> Separata kort per talare</label>
+            <label for="speakerTextMode">Färga repliker</label>
+            <select id="speakerTextMode"><option value="both" selected>Båda replikerna</option><option value="own">Egen replik</option><option value="previous">Föregående replik</option><option value="none">Ingen replik</option></select>
+          </div>
+        </div>
+      </div></details>
+
+      <details class="settings-group"><summary class="group-summary">Numrering</summary><div class="settings-content" data-las>
+        <div class="sub-heading">Format</div>
+        <div class="format-label">Variabler</div>
+        <div class="format-variables" id="formatVariables" aria-label="Variabler att dra in i formatet"></div>
+        <p class="format-note" id="formatAllUsed" hidden>Alla variabler används</p>
+        <div class="format-label">Format</div>
+        <div class="format-input" id="numberFormat" contenteditable="true" spellcheck="false" role="textbox" aria-label="Format för kortnummer"></div>
+        <div class="sub-heading">Placering på kortet</div><input id="numberPos" type="hidden" value="tr">
+        <div class="position-picker" role="radiogroup" aria-label="Placering för kortnumret">
+          <button type="button" class="position-option" data-position="tl" aria-pressed="false" aria-label="Uppe till vänster"><span class="mini-card"><span class="mini-number tl">X</span></span><span>Uppe vänster</span></button>
+          <button type="button" class="position-option" data-position="tr" aria-pressed="true" aria-label="Uppe till höger"><span class="mini-card"><span class="mini-number tr">X</span></span><span>Uppe höger</span></button>
+          <button type="button" class="position-option" data-position="bl" aria-pressed="false" aria-label="Nere till vänster"><span class="mini-card"><span class="mini-number bl">X</span></span><span>Nere vänster</span></button>
+          <button type="button" class="position-option" data-position="br" aria-pressed="false" aria-label="Nere till höger"><span class="mini-card"><span class="mini-number br">X</span></span><span>Nere höger</span></button>
+        </div>
+        <div class="range-field"><label for="numberSize">Storlek (pt)</label><output id="numberSizeValue" for="numberSize">9</output></div><input id="numberSize" type="range" min="6" max="20" step="0.5" value="9">
+      </div></details>
+
+      <details class="settings-group"><summary class="group-summary">Framsida</summary><div class="settings-content" data-las>
+        <div class="color-field"><label>Konturfärg</label><button type="button" class="color-swatch" data-color-input="outlineColor" aria-label="Välj konturfärg"></button><input id="outlineColor" type="hidden" value="#091726"></div>
+        <label for="outlineWidth">Konturtjocklek (mm)</label><input id="outlineWidth" type="number" min="0" max="3" step=".1" value=".4">
+        <div class="color-field"><label>Bakgrundsfärg</label><button type="button" class="color-swatch" data-color-input="bgColor" aria-label="Välj bakgrundsfärg"></button><input id="bgColor" type="hidden" value="#ffffff"></div>
+        <div class="image-picker-row"><button type="button" class="btn secondary" id="cardImageBtn">Välj bild</button><span class="image-status" id="frontImageStatus">Ingen bild vald</span><button type="button" class="text-button hidden" id="removeFrontImage">Ta bort</button></div><input class="hidden-file" id="cardImage" type="file" accept="image/*">
+        <details class="image-settings hidden" id="frontImageSettings"><summary>Bildinställningar</summary><div class="image-settings-content">
+          <label for="imageFit">Anpassning</label><select id="imageFit"><option value="cover">Fyll kortet</option><option value="contain">Visa hela bilden</option></select>
+          <label for="imageScale">Bildstorlek (%)</label><input id="imageScale" type="number" min="10" max="500" step="5" value="100">
+          <div class="row"><div><label for="imageX">Bildläge X (%)</label><input id="imageX" type="number" min="0" max="100" value="50"></div><div><label for="imageY">Bildläge Y (%)</label><input id="imageY" type="number" min="0" max="100" value="50"></div></div>
+          <div class="range-field"><label for="imageOpacity">Genomskinlighet</label><output id="imageOpacityValue" for="imageOpacity">0</output></div><input id="imageOpacity" type="range" min="0" max="100" step="1" value="0">
+          <div class="mirror-row"><span>Spegelvänd</span><label class="check"><input id="imageMirrorX" type="checkbox"> X</label><label class="check"><input id="imageMirrorY" type="checkbox"> Y</label></div>
+        </div></details>
+      </div></details>
+
+      <details class="settings-group"><summary class="group-summary">Baksida</summary><div class="settings-content" data-las>
+        <label class="check"><input id="backEnabled" type="checkbox"> Generera baksida</label>
+        <div id="backControls">
+          <div class="color-field"><label>Konturfärg</label><button type="button" class="color-swatch" data-color-input="backOutlineColor" aria-label="Välj konturfärg för baksidan"></button><input id="backOutlineColor" type="hidden" value="#091726"></div>
+          <label for="backOutlineWidth">Konturtjocklek (mm)</label><input id="backOutlineWidth" type="number" min="0" max="3" step=".1" value=".4">
+          <div class="color-field"><label>Bakgrundsfärg</label><button type="button" class="color-swatch" data-color-input="backColor" aria-label="Välj bakgrundsfärg för baksidan"></button><input id="backColor" type="hidden" value="#ffffff"></div>
+          <div class="image-picker-row"><button type="button" class="btn secondary" id="backImageBtn">Välj bild</button><span class="image-status" id="backImageStatus">Ingen bild vald</span><button type="button" class="text-button hidden" id="removeBackImage">Ta bort</button></div><input class="hidden-file" id="backImage" type="file" accept="image/*">
+          <details class="image-settings hidden" id="backImageSettings"><summary>Bildinställningar</summary><div class="image-settings-content">
+            <label for="backImageFit">Anpassning</label><select id="backImageFit"><option value="cover">Fyll kortet</option><option value="contain">Visa hela bilden</option></select>
+            <label for="backImageScale">Bildstorlek (%)</label><input id="backImageScale" type="number" min="10" max="500" step="5" value="100">
+            <div class="row"><div><label for="backImageX">Bildläge X (%)</label><input id="backImageX" type="number" min="0" max="100" value="50"></div><div><label for="backImageY">Bildläge Y (%)</label><input id="backImageY" type="number" min="0" max="100" value="50"></div></div>
+            <div class="range-field"><label for="backImageOpacity">Genomskinlighet</label><output id="backImageOpacityValue" for="backImageOpacity">0</output></div><input id="backImageOpacity" type="range" min="0" max="100" step="1" value="0">
+            <div class="mirror-row"><span>Spegelvänd</span><label class="check"><input id="backImageMirrorX" type="checkbox"> X</label><label class="check"><input id="backImageMirrorY" type="checkbox"> Y</label></div>
+          </div></details>
+        </div>
+      </div></details>
+
+      <div class="reset-area"><button type="button" class="btn secondary full" id="resetBtn">Återställ inställningar</button></div>
+    </div>
+  </aside>
+
+  <section class="center">
+    <div class="workhead">
+      <button type="button" class="topbtn" id="talkLengthBtn" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 2.5h5"/></svg><span>Tallängd</span></button>
+      <div class="stats-group" aria-label="Dokumentöversikt">
+        <div class="stat-box"><span class="stat-value" id="statPagesValue">0</span><span class="stat-label" id="statPagesLabel">sidor</span></div>
+        <div class="stat-box"><span class="stat-value" id="statCardsValue">0</span><span class="stat-label">kort</span></div>
+        <div class="stat-box"><span class="stat-value" id="statWordsValue">0</span><span class="stat-label">ord</span></div>
+      </div>
+      <div class="zoom">
+        <button type="button" id="zoomOut" aria-label="Zooma ut"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <span class="pill" id="zoomLabel">70%</span>
+        <button type="button" id="zoomIn" aria-label="Zooma in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="fit" id="fitBtn">Anpassa</button>
+      </div>
+    </div>
+    <div class="workscroll" id="workscroll"><div id="pages" class="pages"></div></div>
+  </section>
+</main>
+
+<div class="modal-back hidden" id="manusModal" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="manusTitle">
+  <header class="modal-head"><strong id="manusTitle">Manus</strong><button type="button" class="topbtn" id="closeManus">Stäng</button></header>
+  <div class="modal-body editor-body">
+    <div class="toolbar-host" id="manusToolbarHome"><div class="toolbar" id="manusToolbar" role="toolbar" aria-label="Textformatering">
+      <button type="button" data-kommando="undo" title="Ångra (Ctrl+Z)" aria-label="Ångra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button type="button" data-kommando="redo" title="Gör om (Ctrl+Y)" aria-label="Gör om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      <span class="toolbar-separator" aria-hidden="true"></span>
+      <div class="font-picker"><button type="button" class="font-button" id="fontButton" aria-haspopup="true" aria-expanded="false" title="Teckensnitt"><span id="fontButtonLabel">Inter</span><span class="chevron" aria-hidden="true"></span></button><div class="popover font-menu hidden" id="fontMenu" role="menu" aria-label="Teckensnitt"></div></div>
+      <div class="size-control" title="Textstorlek (pt)"><button type="button" id="fontSizeDown" aria-label="Minska textstorlek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><input id="fontSize" type="text" inputmode="decimal" aria-label="Textstorlek i punkter" value="12"><button type="button" id="fontSizeUp" aria-label="Öka textstorlek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div>
+      <span class="toolbar-separator" aria-hidden="true"></span>
+      <button type="button" data-kommando="bold" title="Fet (Ctrl+B)" aria-label="Fet" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z" stroke-width="2.4"/></svg></button>
+      <button type="button" data-kommando="italic" title="Kursiv (Ctrl+I)" aria-label="Kursiv" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h-4M14 19h-4M14 5l-4 14M10 5h6M8 19h6"/></svg></button>
+      <button type="button" data-kommando="underline" title="Understruken (Ctrl+U)" aria-label="Understruken" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v6a5 5 0 0 0 10 0v-6M5.5 20h13"/></svg></button>
+      <button type="button" data-kommando="strike" title="Genomstruken" aria-label="Genomstruken" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h15M16 7.5c-.6-1.8-2.2-3-4.2-3-2.5 0-4.3 1.4-4.3 3.4 0 1.3.8 2.3 2.4 3M8 16.5c.6 1.8 2.3 3 4.4 3 2.6 0 4.4-1.5 4.4-3.5 0-1-.4-1.8-1.3-2.5"/></svg></button>
+      <div class="color-tool"><button type="button" class="color-button" id="textColorBtn" aria-label="Textfärg" title="Textfärg" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 16 5.5-12 5.5 12M8.6 11.5h6.8"/></svg><span class="color-line" id="textColorLine"></span></button></div>
+      <div class="color-tool"><button type="button" class="color-button" id="highlightBtn" aria-label="Överstrykningsfärg" title="Överstrykningsfärg" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 4.5 5 5-8 8H6.5v-5zM4 20.5h7"/></svg><span class="color-line" id="highlightLine"></span></button></div>
+      <span class="toolbar-separator" aria-hidden="true"></span>
+      <button type="button" data-kommando="align-left" title="Vänsterjustera" aria-label="Vänsterjustera" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+      <button type="button" data-kommando="align-center" title="Centrera" aria-label="Centrera" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+      <button type="button" data-kommando="align-right" title="Högerjustera" aria-label="Högerjustera" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+      <button type="button" data-kommando="align-justify" title="Marginaljustera" aria-label="Marginaljustera" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
+      <span class="toolbar-separator" aria-hidden="true"></span>
+      <button type="button" data-kommando="ul" title="Punktlista" aria-label="Punktlista" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><circle cx="5" cy="6.5" r=".9"/><circle cx="5" cy="12" r=".9"/><circle cx="5" cy="17.5" r=".9"/></svg></button>
+      <button type="button" data-kommando="ol" title="Numrerad lista" aria-label="Numrerad lista" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6.5h10M10 12h10M10 17.5h10M4.5 5l1.2-.8v4.3M4.2 11.2c.3-.6.9-.9 1.5-.9.8 0 1.3.5 1.3 1.1 0 1-2.8 2.1-2.8 3.1H7"/></svg></button>
+      <button type="button" data-kommando="outdent" title="Minska indrag" aria-label="Minska indrag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16M11 10h9M11 14h9M4 18.5h16M7.5 9.5 4.5 12l3 2.5"/></svg></button>
+      <button type="button" data-kommando="indent" title="Öka indrag" aria-label="Öka indrag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16M11 10h9M11 14h9M4 18.5h16M4.5 9.5l3 2.5-3 2.5"/></svg></button>
+      <span class="toolbar-separator" aria-hidden="true"></span>
+      <button type="button" data-kommando="break" title="Tvingad kortbrytning" aria-label="Tvingad kortbrytning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v5h12v-5M6 20.5v-5h12v5M3.5 12h2.5M9 12h2M13 12h2M18 12h2.5"/></svg></button>
+      <button type="button" data-kommando="clear" title="Rensa formatering" aria-label="Rensa formatering"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V4.5h14V7M12 4.5 8.5 19.5M6 19.5h5M15 14.5l5 5M20 14.5l-5 5"/></svg></button>
+      <button type="button" data-kommando="paste" title="Klistra in från urklipp" aria-label="Klistra in från urklipp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M9 3h6v3H9zM9 11h6M9 14.5h6M9 18h3.5"/></svg></button>
+    </div></div>
+    <div id="source" class="editor-surface" contenteditable="true" spellcheck="true" aria-label="Manustext"></div>
+  </div>
+  <footer class="modal-foot"><button type="button" class="btn secondary" id="clearManus">Töm manus</button><span class="foot-meta" id="modalStats" aria-live="polite">0 ord</span></footer>
+</section></div>
+
+<div class="modal-back hidden" id="cardEditModal" aria-hidden="true"><section class="modal card-edit-modal" role="dialog" aria-modal="true" aria-labelledby="cardEditTitle">
+  <header class="modal-head"><strong id="cardEditTitle">Redigera talkort</strong><button type="button" class="topbtn" id="closeCardEdit">Stäng</button></header>
+  <div class="modal-body editor-body"><div class="toolbar-host" id="cardToolbarHost"></div><div class="card-editor-stage" id="cardEditorStage"><div class="card-editor-canvas" id="cardEditorCanvas"><div id="cardEditorContent" aria-label="Talkortets text"></div></div></div></div>
+  <footer class="modal-foot"><span class="foot-hint">Ändringar skrivs direkt in i manuset.</span><span class="foot-meta" id="cardEditorStats" aria-live="polite">0 ord</span></footer>
+</section></div>
+
+<div class="modal-back hidden" id="fontModal" aria-hidden="true"><section class="modal font-modal" role="dialog" aria-modal="true" aria-labelledby="fontModalTitle">
+  <header class="modal-head"><strong id="fontModalTitle">Teckensnitt</strong><button type="button" class="topbtn" id="closeFontModal">Stäng</button></header>
+  <div class="font-modal-tools"><input id="fontSearch" type="text" placeholder="Sök bland Google Fonts" aria-label="Sök teckensnitt" autocomplete="off"><div class="segmented" id="fontCategories" role="radiogroup" aria-label="Kategori"></div></div>
+  <div class="modal-body font-list" id="fontList" role="listbox" aria-label="Alla teckensnitt"></div>
+  <footer class="modal-foot"><span class="foot-hint">Teckensnitten hämtas från Google Fonts första gången de används.</span><span class="foot-meta" id="fontCount"></span></footer>
+</section></div>
+
+<div class="modal-back hidden" id="talkModal" aria-hidden="true"><section class="modal talk-modal" role="dialog" aria-modal="true" aria-labelledby="talkTitle">
+  <header class="modal-head"><strong id="talkTitle">Tallängd</strong><button type="button" class="topbtn" id="closeTalk">Stäng</button></header>
+  <div class="modal-body talk-body">
+    <p class="talk-result" id="talkResult" aria-live="polite"></p>
+    <div class="talk-speed">
+      <div class="talk-label" id="talkLabel">Normal</div>
+      <input id="talkSpeed" type="range" min="40" max="240" step="1" value="140" aria-label="Talhastighet">
+      <div class="talk-scale" aria-hidden="true"><span>Långsamt</span><span>Snabbt</span></div>
+      <label class="talk-input"><input id="talkSpeedInput" type="number" min="40" max="400" step="1" value="140"> ord/minut</label>
+    </div>
+  </div>
+</section></div>
+
+<div class="modal-back hidden" id="printModal" aria-hidden="true"><section class="modal print-modal" role="dialog" aria-modal="true" aria-labelledby="printTitle">
+  <header class="modal-head"><strong id="printTitle">Skriv ut</strong><span class="foot-meta" id="printSheetCount"></span></header>
+  <div class="print-layout">
+    <div class="print-preview" id="printPreview" aria-label="Förhandsvisning av utskriften"></div>
+    <div class="print-settings">
+      <label for="printPrinter">Skrivare</label><select id="printPrinter"></select>
+      <label for="printPagesMode">Sidor</label><select id="printPagesMode"><option value="all">Alla</option><option value="custom">Anpassat</option></select>
+      <input id="printPages" type="text" placeholder="T.ex. 1-3, 5" hidden aria-label="Sidor att skriva ut">
+      <label for="printCopies">Kopior</label><input id="printCopies" type="number" min="1" max="999" value="1">
+      <label for="printLayout">Layout</label><select id="printLayout"><option value="portrait">Stående</option><option value="landscape">Liggande</option></select>
+      <label for="printColor">Färg</label><select id="printColor"><option value="color">Färg</option><option value="bw">Svartvitt</option></select>
+      <label for="printDuplex">Dubbelsidig utskrift</label><select id="printDuplex"><option value="simplex">Av</option><option value="longEdge">Vänd längs långsidan</option><option value="shortEdge">Vänd längs kortsidan</option></select>
+      <details class="print-more"><summary>Fler inställningar</summary>
+        <label for="printPaper">Pappersstorlek</label><select id="printPaper"><option value="A4">A4</option><option value="A3">A3</option><option value="A5">A5</option><option value="Letter">Letter</option><option value="Legal">Legal</option></select>
+        <label for="printPerSheet">Sidor per ark</label><select id="printPerSheet"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="9">9</option><option value="16">16</option></select>
+        <label for="printMargins">Marginaler</label><select id="printMargins"><option value="none">Inga</option><option value="default">Standard</option><option value="printableArea">Minsta</option></select>
+        <label for="printScaleMode">Skala</label><select id="printScaleMode"><option value="100">Standard (100 %)</option><option value="fit">Anpassa till utskriftsytan</option><option value="custom">Anpassad</option></select>
+        <input id="printScale" type="number" min="10" max="200" value="100" hidden aria-label="Skala i procent">
+      </details>
+    </div>
+  </div>
+  <footer class="modal-foot"><span class="foot-hint" id="printStatus"></span><span class="spacer"></span><button type="button" class="btn secondary" id="printCancel">Avbryt</button><button type="button" class="btn primary" id="printGo">Skriv ut</button></footer>
+</section></div>
+
+<div class="popover color-popover" id="colorPopover" hidden role="dialog" aria-label="Färger"></div>
+
+<div class="confirm-back hidden" id="confirmModal" aria-hidden="true">
+  <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <h2 id="confirmTitle">Bekräfta</h2>
+    <p id="confirmMessage"></p>
+    <div class="confirm-actions" id="confirmActions"></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="src/data/google-fonts.js"></script>
+<script src="src/grund.js"></script>
+<script src="src/manustext.js"></script>
+<script src="src/redigerare.js"></script>
+<script src="src/typsnitt.js"></script>
+<script src="src/fargvaljare.js"></script>
+<script src="src/talare.js"></script>
+<script src="src/numrering.js"></script>
+<script src="src/kortbygge.js"></script>
+<script src="src/forhandsvisning.js"></script>
+<script src="src/tallangd.js"></script>
+<script src="src/utskrift.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

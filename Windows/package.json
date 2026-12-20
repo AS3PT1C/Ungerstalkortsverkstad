@@ -1,0 +1,44 @@
+{
+  "name": "ungers-talkortsverkstad",
+  "productName": "Ungers Talkortsverkstad",
+  "version": "3.1.0",
+  "description": "Skrivbordsapp för att skapa, redigera och skriva ut talkort.",
+  "main": "electron/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:mac-linux": "python bygg-mac-linux.py"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "se.ungers.talkortsverkstad",
+    "productName": "Ungers Talkortsverkstad",
+    "copyright": "Copyright © 2026 Ungers Talkortsverkstad",
+    "files": [
+      "electron/**",
+      "icon.ico",
+      {
+        "from": "../Web/app",
+        "to": "web",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "bygge"
+    },
+    "win": {
+      "icon": "icon.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "artifactName": "Ungerstalkortsverkstad-Windows.exe",
+      "shortcutName": "Ungers Talkortsverkstad"
+    }
+  }
+}

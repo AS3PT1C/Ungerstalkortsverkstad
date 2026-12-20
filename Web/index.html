@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'">
+<title>Ungers Talkortsverkstad</title>
+<meta name="description" content="Gör om ett manus till talkort. Färga varje talares repliker, så får varje talare en egen bunt kort att skriva ut och klippa.">
+<meta name="theme-color" content="#1765cc">
+<link rel="icon" href="app/bilder/logotype.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="presentation">
+      <img class="logga" src="app/bilder/logotype.png" alt="" width="64" height="64">
+      <h1><span>Ungers</span> <span>Talkortsverkstad</span></h1>
+      <p class="ingress">Gör om ett manus till talkort. Färga varje talares repliker, så får varje talare en egen bunt kort att skriva ut och klippa.</p>
+      <div class="knappar">
+        <a class="ladda-ned" href="https://github.com/AS3PT1C/Ungerstalkortsverkstad/releases/latest/download/Ungerstalkortsverkstad-Windows.exe"><strong>Windows</strong><small>Installerare<span class="filtyp"> · .exe</span></small></a>
+        <a class="ladda-ned" href="https://github.com/AS3PT1C/Ungerstalkortsverkstad/releases/latest/download/Ungerstalkortsverkstad-macOS-Apple-Silicon.zip"><strong>macOS</strong><small>Apple Silicon<span class="filtyp"> · .zip</span></small></a>
+        <a class="ladda-ned" href="https://github.com/AS3PT1C/Ungerstalkortsverkstad/releases/latest/download/Ungerstalkortsverkstad-Linux.deb"><strong>Linux</strong><small>Ubuntu, Debian<span class="filtyp"> · .deb</span></small></a>
+        <a class="webbknapp" href="app/"><strong>Använd i webbläsaren</strong><small>Inget att installera</small></a>
+      </div>
+      <a class="installationslank" href="#installera">Intel-Mac, annan Linux eller varning vid start? Så installerar du</a>
+    </div>
+
+    <div class="scen" aria-hidden="true">
+      <div class="ark">
+        <div class="kort">
+          <span class="nummer">Kort 1 - Talare 1</span>
+          <p><span class="egen">Klistra in manuset precis som det ser ut, med rubriker och fetstil.</span></p>
+        </div>
+        <div class="kort">
+          <span class="nummer">Kort 1 - Talare 2</span>
+          <p class="stod"><b>Talare 1:</b> …med rubriker och fetstil.</p>
+          <p><span class="egen rosa">Stryk över varje talares repliker med en egen färg. En färg blir en talare.</span></p>
+        </div>
+        <div class="kort">
+          <span class="nummer">Kort 1 - Talare 3</span>
+          <p class="stod"><b>Talare 2:</b> En färg blir en talare.</p>
+          <p><span class="egen bla">Varje talare får en egen bunt, med förra repliken överst så att du vet när det är din tur.</span></p>
+        </div>
+        <div class="kort">
+          <span class="nummer">Kort 2 - Talare 1</span>
+          <p class="stod"><b>Talare 3:</b> …när det är din tur.</p>
+          <p><span class="egen">Skriv ut på A4, klipp längs linjerna och håll kortet i handen.</span></p>
+        </div>
+        <div class="kort">
+          <span class="nummer">Kort 2 - Talare 2</span>
+          <p class="stod"><b>Talare 1:</b> …håll kortet i handen.</p>
+          <p><span class="egen rosa">Tallängden visar hur länge talet tar, från Sjörapporten till Bipacksedeln.</span></p>
+        </div>
+        <div class="kort">
+          <span class="nummer">Kort 2 - Talare 3</span>
+          <p class="stod"><b>Talare 2:</b> …till Bipacksedeln.</p>
+          <p><span class="egen bla">Byter talare mitt i ett stycke? Då börjar ett nytt kort.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="installera" id="installera">
+    <h2>Så installerar du</h2>
+    <div class="system">
+      <div>
+        <h3>Windows</h3>
+        <p>Kör filen. Windows varnar första gången eftersom appen inte är signerad: välj <b>Mer info</b> och sedan <b>Kör ändå</b>.</p>
+        <p><a href="https://github.com/AS3PT1C/Ungerstalkortsverkstad/releases/latest/download/Ungerstalkortsverkstad-Windows.exe">Ladda ned för Windows</a></p>
+      </div>
+      <div>
+        <h3>macOS</h3>
+        <p>Packa upp zip-filen och dra appen till Program. macOS stoppar appar som inte är signerade av Apple, så öppna Terminal och kör en gång:</p>
+        <code>xattr -cr "/Applications/Ungers Talkortsverkstad.app"</code>
+        <p>Kräver macOS 13 eller senare. <a href="https://github.com/AS3PT1C/Ungerstalkortsverkstad/releases/latest/download/Ungerstalkortsverkstad-macOS-Apple-Silicon.zip">Apple Silicon</a> · <a href="https://github.com/AS3PT1C/Ungerstalkortsverkstad/releases/latest/download/Ungerstalkortsverkstad-macOS-Intel.zip">Intel</a></p>
+      </div>
+      <div>
+        <h3>Linux</h3>
+        <p>Ubuntu, Debian och Mint: installera paketet från mappen där det laddades ned.</p>
+        <code>sudo apt install ./Ungerstalkortsverkstad-Linux.deb</code>
+        <p>Andra system: packa upp arkivet och starta <b>ungers-talkortsverkstad</b>. <a href="https://github.com/AS3PT1C/Ungerstalkortsverkstad/releases/latest/download/Ungerstalkortsverkstad-Linux.deb">.deb</a> · <a href="https://github.com/AS3PT1C/Ungerstalkortsverkstad/releases/latest/download/Ungerstalkortsverkstad-Linux.tar.gz">.tar.gz</a></p>
+      </div>
+    </div>
+    <p class="sidfot">Version 3.1.0 · <a href="https://github.com/AS3PT1C/Ungerstalkortsverkstad">Källkoden på GitHub</a></p>
+  </section>
+</main>
+</body>
+</html>
