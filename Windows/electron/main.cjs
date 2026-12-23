@@ -191,7 +191,11 @@ ipcHuvudprocess.handle("skriv-ut", async (handelse, val) => {
   });
 });
 
-ipcHuvudprocess.handle("las-urklipp", () => ({ html: urklipp.readHTML(), text: urklipp.readText() }));
+ipcHuvudprocess.handle("las-urklipp", async () => {
+  const [post] = await urklipp.read();
+  const las = async (typ) => (post?.types.includes(typ) ? (await post.getType(typ)).text() : "");
+  return { html: await las("text/html"), text: await las("text/plain") };
+});
 
 ipcHuvudprocess.handle("spara-projekt", async (handelse, projekt) => {
   const agarFonster = fonsterhanterare.fromWebContents(handelse.sender);

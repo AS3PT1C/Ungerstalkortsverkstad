@@ -246,6 +246,14 @@ function kopplaForhandsvisning() {
     const kort = h.target.closest(".editable-card");
     if (kort) oppnaKortredigerare(Number(kort.dataset.cardIndex));
   });
+  $("cardEditorContent").addEventListener("mousedown", (h) => {
+    const yta = h.target === h.currentTarget && redigering?.poster.at(-1)?.yta;
+    if (!yta) return;
+    h.preventDefault();
+    const block = hamtaBlock(yta).at(-1);
+    yta.focus({ preventScroll: true });
+    sattMarkering({ block, off: blockLangd(block) });
+  });
   klick("zoomIn", () => sattZoom(Math.round((tillstand.zoom + 0.1) * 10) / 10));
   klick("zoomOut", () => sattZoom(Math.round((tillstand.zoom - 0.1) * 10) / 10));
   klick("fitBtn", () => sattZoom(anpassadZoom()));

@@ -237,10 +237,6 @@ function kopplaNumrering() {
   });
   falt.addEventListener("focusin", () => { if (!arOppen("manusModal") && !arOppen("cardEditModal")) flyttaVerktygsrad("formatToolbarHost"); });
   falt.addEventListener("keydown", (h) => { if (h.key === "Enter") h.preventDefault(); });
-  falt.addEventListener("paste", (h) => {
-    h.preventDefault();
-    document.execCommand("insertText", false, h.clipboardData.getData("text/plain").replace(/[\r\n]+/g, " "));
-  });
   falt.addEventListener("drop", (h) => h.preventDefault());
   for (const knapp of document.querySelectorAll(".position-option")) {
     knapp.addEventListener("click", () => {

@@ -363,7 +363,7 @@ function kanonisera(html, { losTypsnitt: losa = false } = {}) {
   const pxTillPt = (px) => avrunda(px * 0.75, 2);
   const lovMedStil = lov.map((l) => {
     if (l.brytning) return l;
-    const element = l.nod.nodeType === 1 ? l.nod : l.nod.parentElement;
+    const element = l.nod.nodeType === 1 ? l.nod : l.nod.parentElement || vard;
     const cs = getComputedStyle(element);
     const blockTagg = l.block ? utTagg(l.block) : "P";
     const stil = { b: Number(cs.fontWeight) >= 600, i: /italic|oblique/.test(cs.fontStyle), u: false, s: false, font: "", pt: null, color: "", hl: "" };
@@ -406,10 +406,9 @@ function kanonisera(html, { losTypsnitt: losa = false } = {}) {
   for (const b of ut) {
     if (b.brytning) { block.push(skapaKortbrytning()); continue; }
     const seg = b.segment;
-    if (seg[0]?.typ === "text") seg[0] = { ...seg[0], text: seg[0].text.replace(/^ +/, "") };
-    const sist = seg[seg.length - 1];
-    if (sist?.typ === "text") seg[seg.length - 1] = { ...sist, text: sist.text.replace(/ +$/, "") };
-    if (seg.length && !seg.some((s) => s.typ !== "text" || s.text) && ut.length > 1) continue;
+    while (seg[0]?.typ === "text" && !(seg[0].text = seg[0].text.replace(/^ +/, ""))) seg.shift();
+    while (seg.at(-1)?.typ === "text" && !(seg.at(-1).text = seg.at(-1).text.replace(/ +$/, ""))) seg.pop();
+    if (!seg.length && ut.length > 1) continue;
     const element = document.createElement(b.tagg);
     if (b.align) element.style.textAlign = b.align;
     if (b.lista) element.dataset.lista = b.lista;

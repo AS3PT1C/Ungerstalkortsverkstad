@@ -259,6 +259,11 @@ function infogaKortbrytning() {
 function klistraInHtml(html, text = "") {
   const m = aktuellMarkering();
   if (!m) return;
+  if (m.rot.dataset.redigerare === "format") {
+    aterstallMarkering(m);
+    document.execCommand("insertText", false, text.trim().replace(/[\r\n]+/g, " "));
+    return;
+  }
   const block = html ? kanonisera(html, { losTypsnitt: true }) : textTillBlock(text);
   if (!block.length) return;
   sparaHistorik(m.rot, "klistra");
@@ -270,7 +275,7 @@ function klistraInHtml(html, text = "") {
   efterAndring(m.rot);
 }
 async function klistraInFranUrklipp() {
-  let data = null;
+  let data;
   try {
     if (window.talkortsBrygga?.lasUrklipp) data = await window.talkortsBrygga.lasUrklipp();
     else if (navigator.clipboard?.read) {
@@ -282,7 +287,8 @@ async function klistraInFranUrklipp() {
       };
     }
   } catch { data = null; }
-  if (!data || (!data.html && !data.text)) { avisering("Urklippet är tomt."); return; }
+  if (!data) { avisering("Urklippet kunde inte läsas. Klistra in med tangentbordet i stället."); return; }
+  if (!data.html && !data.text) { avisering("Urklippet är tomt."); return; }
   klistraInHtml(data.html, data.text);
 }
 
@@ -377,7 +383,7 @@ function kopplaRedigerare() {
   }, true);
   document.addEventListener("paste", (h) => {
     const rot = hittaRot(h.target);
-    if (!rot || rot.dataset.redigerare === "format") return;
+    if (!rot) return;
     h.preventDefault();
     klistraInHtml(h.clipboardData.getData("text/html"), h.clipboardData.getData("text/plain"));
   });
